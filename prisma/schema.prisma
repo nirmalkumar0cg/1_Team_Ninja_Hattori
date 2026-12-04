@@ -25,3 +25,12 @@ model QueueLock {
   id        String   @id @default("main")
   updatedAt DateTime @updatedAt
 }
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("reception")
+  createdAt    DateTime @default(now())
+}
