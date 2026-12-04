@@ -3,6 +3,12 @@ import { pickNext } from './priority';
 
 const STORAGE_KEY = 'triageq_patients';
 
+function toEpochMs(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const parsed = Date.parse(String(value));
+  return Number.isNaN(parsed) ? Date.now() : parsed;
+}
+
 /**
  * Reads all patients from localStorage.
  * Returns [] on the server or if stored JSON is invalid.
@@ -41,7 +47,13 @@ export function addPatient(input: {
   age: number;
   symptoms: string;
   level: Level;
+  arrivedAt?: number;
 }): Patient {
+  const arrivedMs =
+    typeof input.arrivedAt === 'number' && Number.isFinite(input.arrivedAt)
+      ? input.arrivedAt
+      : Date.now();
+
   const patient = {
     id: crypto.randomUUID(),
     name: input.name,
@@ -49,7 +61,7 @@ export function addPatient(input: {
     symptoms: input.symptoms,
     level: input.level,
     status: 'waiting',
-    arrivedAt: new Date().toISOString(),
+    arrivedAt: arrivedMs,
   } as unknown as Patient;
 
   const patients = getPatients();
@@ -69,11 +81,18 @@ export function updatePatient(id: string, changes: Partial<Patient>): void {
 }
 
 /**
- * Picks the next patient using priority logic, marks them in_consultation, and saves.
+ * Picks the next waiting patient using priority logic, marks them in_consultation, and saves.
  */
 export function callNext(): { patient: Patient; reason: string } | null {
   const patients = getPatients();
-  const result = pickNext(patients);
+  const waiting = patients
+    .filter((p) => p.status === 'waiting')
+    .map((p) => ({
+      ...p,
+      arrivedAt: toEpochMs(p.arrivedAt),
+    }));
+
+  const result = pickNext(waiting);
   if (!result) return null;
 
   const calledPatient = {
@@ -83,7 +102,7 @@ export function callNext(): { patient: Patient; reason: string } | null {
   } as unknown as Patient;
 
   const updated = patients.map((p) =>
-    p.id === calledPatient.id ? calledPatient : p
+    p.id === calledPatient.id ? calledPatient : p,
   );
   savePatients(updated);
 
@@ -98,4 +117,26 @@ export function markDone(id: string): void {
     status: 'done',
     doneAt: new Date().toISOString(),
   } as Partial<Patient>);
+}
+
+/**
+ * Shifts waiting patients' arrival timestamps back by `minutes` to simulate elapsed time.
+ */
+export function fastForwardMinutes(minutes: number): void {
+  if (!Number.isFinite(minutes) || minutes <= 0) return;
+  const shiftMs = minutes * 60_000;
+  const patients = getPatients();
+  const updated = patients.map((p) =>
+    p.status === 'waiting'
+      ? ({ ...p, arrivedAt: toEpochMs(p.arrivedAt) - shiftMs } as Patient)
+      : p,
+  );
+  savePatients(updated);
+}
+
+/**
+ * Clears all stored demo patients from localStorage.
+ */
+export function clearPatients(): void {
+  savePatients([]);
 }
