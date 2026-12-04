@@ -1,8 +1,8 @@
-import type { SVGProps } from "react";
+import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-export function PulseIcon({ className = "h-5 w-5", ...props }: IconProps) {
+export function PulseIcon({ className = 'h-5 w-5', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -20,7 +20,7 @@ export function PulseIcon({ className = "h-5 w-5", ...props }: IconProps) {
   );
 }
 
-export function ClockIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function ClockIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -39,7 +39,7 @@ export function ClockIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
-export function StethoscopeIcon({ className = "h-5 w-5", ...props }: IconProps) {
+export function StethoscopeIcon({ className = 'h-5 w-5', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -59,7 +59,7 @@ export function StethoscopeIcon({ className = "h-5 w-5", ...props }: IconProps) 
   );
 }
 
-export function UserPlusIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function UserPlusIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export function UserPlusIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
-export function AlertTriangleIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function AlertTriangleIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -98,50 +98,13 @@ export function AlertTriangleIcon({ className = "h-4 w-4", ...props }: IconProps
   );
 }
 
-export function SunIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function CheckCircleIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  );
-}
-
-export function MoonIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
-}
-
-export function CheckCircleIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.85}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -154,7 +117,25 @@ export function CheckCircleIcon({ className = "h-4 w-4", ...props }: IconProps) 
   );
 }
 
-export function FastForwardIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function ArrowRightIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <path d="M5 12h14M13 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+export function FastForwardIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -172,25 +153,7 @@ export function FastForwardIcon({ className = "h-4 w-4", ...props }: IconProps) 
   );
 }
 
-export function ArrowRightIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-export function RotateCcwIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function RotateCcwIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -209,7 +172,7 @@ export function RotateCcwIcon({ className = "h-4 w-4", ...props }: IconProps) {
   );
 }
 
-export function SparklesIcon({ className = "h-4 w-4", ...props }: IconProps) {
+export function SparklesIcon({ className = 'h-4 w-4', ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -222,7 +185,45 @@ export function SparklesIcon({ className = "h-4 w-4", ...props }: IconProps) {
       className={className}
       {...props}
     >
-      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
+      <path d="M5 3v4M3 5h4M19 17v4M17 19h4" />
+    </svg>
+  );
+}
+
+export function SunIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+export function MoonIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
   );
 }

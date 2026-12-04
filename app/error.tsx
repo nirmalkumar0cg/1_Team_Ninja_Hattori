@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 export default function Error({
   error,
@@ -23,13 +23,15 @@ export default function Error({
           Please try again. If the problem continues, check the server and
           database connection.
         </p>
-        {process.env.NODE_ENV === "development" && (
-          <p className="mt-3 break-words text-xs text-[var(--ink-muted)]">{error.message}</p>
+        {process.env.NODE_ENV === 'development' && (
+          <p className="mt-3 break-words text-xs text-[var(--ink-muted)]">
+            {error.message}
+          </p>
         )}
         <button
           type="button"
           onClick={() => reset()}
-          className="mt-6 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 dark:focus-visible:outline-teal-400"
+          className="mt-6 cursor-pointer rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 dark:focus-visible:outline-teal-400"
         >
           Try again
         </button>

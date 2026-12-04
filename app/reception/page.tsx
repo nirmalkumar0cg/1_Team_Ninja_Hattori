@@ -3,24 +3,16 @@
 import { useState, useMemo, type FormEvent } from 'react';
 import Link from 'next/link';
 import { LEVEL_TARGETS, type Level } from '@/lib/types';
+import { SYMPTOMS, assignLevel } from '@/lib/symptoms/rules';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { LevelBadge } from '@/components/ui/LevelBadge';
-import { ArrowRightIcon, CheckCircleIcon, UserPlusIcon } from '@/components/ui/Icons';
-
-const SYMPTOMS: Array<{ id: string; label: string; level: Level }> = [
-  { id: 'chest_pain', label: 'Chest pain', level: 1 },
-  { id: 'severe_breathlessness', label: 'Severe breathlessness', level: 1 },
-  { id: 'unconscious', label: 'Unconscious', level: 1 },
-  { id: 'heavy_bleeding', label: 'Heavy bleeding', level: 1 },
-  { id: 'high_fever', label: 'High fever', level: 2 },
-  { id: 'fracture', label: 'Fracture', level: 2 },
-  { id: 'vomiting', label: 'Vomiting', level: 3 },
-  { id: 'persistent_cough', label: 'Persistent cough', level: 3 },
-  { id: 'cold', label: 'Mild cold', level: 4 },
-  { id: 'sore_throat', label: 'Sore throat', level: 4 },
-  { id: 'mild_headache', label: 'Mild headache', level: 4 },
-];
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  UserPlusIcon,
+} from '@/components/ui/Icons';
+import { DashboardDnaBackground } from '@/components/layout/DashboardDnaBackground';
 
 export default function ReceptionPage() {
   const [name, setName] = useState('');
@@ -28,19 +20,19 @@ export default function ReceptionPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ name: string; level: Level; id: string } | null>(null);
+  const [created, setCreated] = useState<{
+    name: string;
+    level: Level;
+    id: string;
+  } | null>(null);
 
-  const computedLevel = useMemo<Level>(() => {
-    if (selected.length === 0) return 4;
-    return selected.reduce<Level>((acc, id) => {
-      const match = SYMPTOMS.find((s) => s.id === id);
-      return match && match.level < acc ? match.level : acc;
-    }, 4);
-  }, [selected]);
+  const computedLevel = useMemo<Level>(() => assignLevel(selected), [selected]);
 
-  const toggle = (id: string) => {
+  const toggle = (symptomName: string) => {
     setSelected((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      prev.includes(symptomName)
+        ? prev.filter((item) => item !== symptomName)
+        : [...prev, symptomName],
     );
   };
 
@@ -60,7 +52,9 @@ export default function ReceptionPage() {
       return;
     }
 
-    const symptomLabels = SYMPTOMS.filter((s) => selected.includes(s.id)).map((s) => s.label);
+    const symptomLabels = SYMPTOMS.filter((s) => selected.includes(s.name)).map(
+      (s) => s.label,
+    );
     setSubmitting(true);
     try {
       const res = await fetch('/api/patients', {
@@ -97,9 +91,10 @@ export default function ReceptionPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-120px)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+      <DashboardDnaBackground />
+      <div className="relative z-10 mx-auto max-w-2xl space-y-6">
+        <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Reception check-in
@@ -116,21 +111,28 @@ export default function ReceptionPage() {
           </Link>
         </header>
 
-        <Card>
+        <Card className="animate-tq-scale">
           <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-400">
               <UserPlusIcon className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-[var(--ink-primary)]">New walk-in patient</h2>
-              <p className="text-xs text-[var(--ink-muted)]">Select all reported symptoms</p>
+              <h2 className="text-base font-bold text-[var(--ink-primary)]">
+                New walk-in patient
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Select all reported symptoms
+              </p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_120px]">
               <div>
-                <label htmlFor="rec-name" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                <label
+                  htmlFor="rec-name"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                >
                   Patient full name
                 </label>
                 <input
@@ -143,7 +145,10 @@ export default function ReceptionPage() {
                 />
               </div>
               <div>
-                <label htmlFor="rec-age" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                <label
+                  htmlFor="rec-age"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)]"
+                >
                   Age
                 </label>
                 <input
@@ -165,13 +170,13 @@ export default function ReceptionPage() {
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {SYMPTOMS.map((symptom) => {
-                  const active = selected.includes(symptom.id);
+                  const active = selected.includes(symptom.name);
                   return (
                     <button
-                      key={symptom.id}
+                      key={symptom.name}
                       type="button"
-                      onClick={() => toggle(symptom.id)}
-                      className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      onClick={() => toggle(symptom.name)}
+                      className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.97] ${
                         active
                           ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-500 dark:bg-teal-600'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]'
@@ -186,7 +191,9 @@ export default function ReceptionPage() {
 
             <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
               <div>
-                <p className="text-xs font-medium text-[var(--ink-muted)]">Computed triage priority</p>
+                <p className="text-xs font-medium text-[var(--ink-muted)]">
+                  Computed triage priority
+                </p>
                 <p className="font-mono text-xs font-semibold text-[var(--ink-secondary)]">
                   Target wait:{' '}
                   {LEVEL_TARGETS[computedLevel] === 0
@@ -210,7 +217,7 @@ export default function ReceptionPage() {
             )}
 
             {created && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-200">
+              <div className="animate-tq-enter flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-200">
                 <div className="flex items-center gap-2">
                   <CheckCircleIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                   <span>

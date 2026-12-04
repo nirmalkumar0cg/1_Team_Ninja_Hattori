@@ -4,7 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { LevelBadge } from '@/components/ui/LevelBadge';
-import { ArrowRightIcon, ClockIcon, FastForwardIcon, StethoscopeIcon } from '@/components/ui/Icons';
+import {
+  ArrowRightIcon,
+  ClockIcon,
+  FastForwardIcon,
+  StethoscopeIcon,
+} from '@/components/ui/Icons';
 import type { Level } from '@/lib/types';
 import { LEVEL_TARGETS } from '@/lib/types';
 
@@ -44,9 +49,9 @@ export function Hero() {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
         <div className="animate-tq-enter max-w-2xl">
-          <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+          <h2 className="text-4xl font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
             One doctor. A full waiting room. Who goes next?
-          </h1>
+          </h2>
 
           <p className="mt-5 text-base leading-7 text-[var(--ink-secondary)] sm:text-lg">
             Patients walk in with everything from a mild cold to sudden chest pain.
@@ -65,43 +70,56 @@ export function Hero() {
               href="#how-it-works"
               className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
             >
-              See how priority works
+              See how the algorithm works
             </a>
           </div>
 
           <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-[var(--border-subtle)] pt-6">
             <div>
               <dt className="text-xs font-medium text-[var(--ink-muted)]">Critical (L1)</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-red-700 dark:text-red-400">0m target</dd>
+              <dd className="mt-1 font-mono text-lg font-bold text-red-700 dark:text-red-400">
+                0m target
+              </dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-[var(--ink-muted)]">Priority rule</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-[var(--ink-primary)]">Wait ÷ Target</dd>
+              <dd className="mt-1 font-mono text-lg font-bold text-[var(--ink-primary)]">
+                Wait ÷ Target
+              </dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-[var(--ink-muted)]">Protection</dt>
-              <dd className="mt-1 font-mono text-lg font-bold text-teal-700 dark:text-teal-400">Anti-starvation</dd>
+              <dd className="mt-1 font-mono text-lg font-bold text-teal-700 dark:text-teal-400">
+                Anti-starvation
+              </dd>
             </div>
           </dl>
         </div>
 
-        {/* Authored interactive hero moment */}
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] sm:p-6">
+        {/* Interactive Live Queue Preview */}
+        <div
+          style={{ animationDelay: '90ms' }}
+          className="animate-tq-scale rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:p-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-600">
                 <StethoscopeIcon className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-sm font-bold text-[var(--ink-primary)]">Live Queue Preview</h2>
-                <p className="text-xs text-[var(--ink-muted)]">Sorted automatically by urgency ratio</p>
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+                  Live Queue Preview
+                </h3>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Sorted automatically by urgency ratio
+                </p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setExtraMinutes((prev) => (prev === 0 ? 45 : 0))}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-800/80 dark:bg-teal-950/70 dark:text-teal-300 dark:hover:bg-teal-900/70"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-all duration-150 hover:bg-teal-100 active:scale-[0.98] dark:border-teal-800/80 dark:bg-teal-950/70 dark:text-teal-300 dark:hover:bg-teal-900/70"
             >
               <FastForwardIcon className="h-3.5 w-3.5" />
               {extraMinutes === 0 ? 'Simulate +45 min wait' : 'Reset to arrival'}
@@ -111,12 +129,16 @@ export function Hero() {
           <div className="mt-4 space-y-2.5">
             {ranked.map((patient, index) => {
               const isNext = index === 0;
-              const pct = patient.level === 1 ? 100 : Math.min(100, Math.round(patient.ratio * 100));
+              const pct =
+                patient.level === 1
+                  ? 100
+                  : Math.min(100, Math.round(patient.ratio * 100));
 
               return (
                 <div
                   key={patient.id}
-                  className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  style={{ animationDelay: `${index * 60}ms` }}
+                  className={`animate-tq-enter rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isNext
                       ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70'
                       : 'border-[var(--border-subtle)]'
@@ -128,7 +150,9 @@ export function Hero() {
                         #{index + 1}
                       </span>
                       <div>
-                        <p className="text-sm font-bold text-[var(--ink-primary)]">{patient.name}</p>
+                        <p className="text-sm font-bold text-[var(--ink-primary)]">
+                          {patient.name}
+                        </p>
                         <p className="text-xs text-[var(--ink-muted)]">{patient.symptom}</p>
                       </div>
                     </div>
@@ -142,7 +166,9 @@ export function Hero() {
                     <span className="inline-flex items-center gap-1 font-mono font-semibold tabular-nums text-[var(--ink-secondary)]">
                       <ClockIcon className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
                       {patient.wait}m waited
-                      <span className="text-[var(--ink-muted)]">/ {patient.target === 0 ? '0m' : `${patient.target}m`}</span>
+                      <span className="text-[var(--ink-muted)]">
+                        / {patient.target === 0 ? '0m' : `${patient.target}m`}
+                      </span>
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -153,7 +179,9 @@ export function Hero() {
                       ) : (
                         <span
                           className={`font-mono font-semibold tabular-nums ${
-                            patient.overdue ? 'text-red-700 dark:text-red-400' : 'text-[var(--ink-secondary)]'
+                            patient.overdue
+                              ? 'text-red-700 dark:text-red-400'
+                              : 'text-[var(--ink-secondary)]'
                           }`}
                         >
                           {patient.ratio.toFixed(2)}× {patient.overdue ? 'Overdue' : ''}
@@ -164,8 +192,10 @@ export function Hero() {
 
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        patient.overdue || patient.level === 1 ? 'bg-red-600 dark:bg-red-500' : 'bg-teal-600 dark:bg-teal-500'
+                      className={`h-full rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        patient.overdue || patient.level === 1
+                          ? 'bg-red-600 dark:bg-red-500'
+                          : 'bg-teal-600 dark:bg-teal-500'
                       }`}
                       style={{ width: `${pct}%` }}
                     />

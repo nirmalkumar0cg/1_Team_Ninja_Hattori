@@ -12,17 +12,17 @@ const LEVELS: { level: Level; examples: string; rule: string }[] = [
   },
   {
     level: 2,
-    examples: 'High fever, acute fracture, severe persistent pain',
+    examples: 'High fever, acute fracture, moderate pain',
     rule: 'Target wait under 10 minutes.',
   },
   {
     level: 3,
-    examples: 'Repeated vomiting, persistent cough, moderate infection',
+    examples: 'Repeated vomiting, persistent cough',
     rule: 'Target wait under 30 minutes.',
   },
   {
     level: 4,
-    examples: 'Mild cold, sore throat, minor headache, routine checkup',
+    examples: 'Mild cold, sore throat, mild headache',
     rule: 'Target wait under 60 minutes.',
   },
 ];
@@ -44,9 +44,9 @@ export function HowItWorks() {
       className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-16 transition-colors duration-200 sm:px-6 lg:px-8 lg:py-20"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="max-w-2xl">
+        <div className="animate-tq-enter max-w-2xl">
           <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
-            How the decision engine works
+            How the decision algorithm works
           </h2>
           <p className="mt-3 text-base leading-7 text-[var(--ink-secondary)]">
             Every walk-in patient receives a clinical triage level (L1–L4) based on symptoms.
@@ -56,14 +56,15 @@ export function HowItWorks() {
 
         {/* 4 triage levels */}
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {LEVELS.map(({ level, examples, rule }) => {
+          {LEVELS.map(({ level, examples, rule }, idx) => {
             const target = LEVEL_TARGETS[level];
             const label = LEVEL_LABELS[level];
 
             return (
               <div
                 key={level}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]"
+                style={{ animationDelay: `${idx * 60}ms` }}
+                className="animate-tq-enter flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-teal-300 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)] dark:hover:border-teal-700"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -88,7 +89,7 @@ export function HowItWorks() {
         </div>
 
         {/* Interactive Urgency Ratio Simulator */}
-        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] sm:p-8">
+        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:p-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
               <h3 className="text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
@@ -99,8 +100,9 @@ export function HowItWorks() {
                 <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-sm font-semibold text-[var(--ink-primary)]">
                   Urgency Ratio = Minutes Waited ÷ Target Wait
                 </code>
-                . Once a patient&apos;s ratio hits <span className="font-semibold text-red-700 dark:text-red-400">1.00×</span>,
-                they are marked <span className="font-semibold text-red-700 dark:text-red-400">Overdue</span> and
+                . Once a patient&apos;s ratio hits{' '}
+                <span className="font-semibold text-red-700 dark:text-red-400">1.00×</span>, they are
+                marked <span className="font-semibold text-red-700 dark:text-red-400">Overdue</span> and
                 automatically overtake newly arriving non-critical cases.
               </p>
 
@@ -139,11 +141,19 @@ export function HowItWorks() {
                 </span>
               </div>
 
-              <div className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-colors duration-200 ${mildWins ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70' : 'border-[var(--border-subtle)]'}`}>
+              <div
+                className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-all duration-200 ${
+                  mildWins
+                    ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70'
+                    : 'border-[var(--border-subtle)]'
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <LevelBadge level={4} />
-                    <span className="text-sm font-bold text-[var(--ink-primary)]">Ananya (Mild cold)</span>
+                    <span className="text-sm font-bold text-[var(--ink-primary)]">
+                      Ananya (Mild cold)
+                    </span>
                   </div>
                   <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                     {mildRatio.toFixed(2)}×
@@ -154,11 +164,19 @@ export function HowItWorks() {
                 </p>
               </div>
 
-              <div className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-colors duration-200 ${!mildWins ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70' : 'border-[var(--border-subtle)]'}`}>
+              <div
+                className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-all duration-200 ${
+                  !mildWins
+                    ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70'
+                    : 'border-[var(--border-subtle)]'
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <LevelBadge level={2} />
-                    <span className="text-sm font-bold text-[var(--ink-primary)]">Priya (High fever, arrived at 30m)</span>
+                    <span className="text-sm font-bold text-[var(--ink-primary)]">
+                      Priya (High fever, arrived at 30m)
+                    </span>
                   </div>
                   <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                     {urgentRatio.toFixed(2)}×

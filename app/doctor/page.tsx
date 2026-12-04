@@ -6,7 +6,12 @@ import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { LevelBadge } from '@/components/ui/LevelBadge';
-import { ArrowRightIcon, CheckCircleIcon, StethoscopeIcon } from '@/components/ui/Icons';
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  StethoscopeIcon,
+} from '@/components/ui/Icons';
+import { DashboardDnaBackground } from '@/components/layout/DashboardDnaBackground';
 
 type QueueResponse = {
   patients: Array<
@@ -44,8 +49,10 @@ export default function DoctorPage() {
       ]);
       const currentData = await currentResponse.json();
       const queueData = await queueResponse.json();
-      if (!currentResponse.ok) throw new Error(currentData.error || 'Could not load current patient.');
-      if (!queueResponse.ok) throw new Error(queueData.error || 'Could not load waiting queue.');
+      if (!currentResponse.ok)
+        throw new Error(currentData.error || 'Could not load current patient.');
+      if (!queueResponse.ok)
+        throw new Error(queueData.error || 'Could not load waiting queue.');
       setCurrent(currentData.patient);
       if (!currentData.patient) setReason('');
       setQueue(queueData);
@@ -69,7 +76,8 @@ export default function DoctorPage() {
     try {
       const response = await fetch('/api/doctor/next', { method: 'POST' });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not call the next patient.');
+      if (!response.ok)
+        throw new Error(data.error || 'Could not call the next patient.');
       setCurrent(data.patient);
       setReason(data.reason);
       await refresh();
@@ -85,9 +93,12 @@ export default function DoctorPage() {
     setActionLoading(true);
     setError('');
     try {
-      const response = await fetch(`/api/patients/${current.id}/done`, { method: 'POST' });
+      const response = await fetch(`/api/patients/${current.id}/done`, {
+        method: 'POST',
+      });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not complete consultation.');
+      if (!response.ok)
+        throw new Error(data.error || 'Could not complete consultation.');
       setCurrent(null);
       setReason('');
       await refresh();
@@ -99,12 +110,14 @@ export default function DoctorPage() {
   }
 
   const waitingCount = queue?.patients.length ?? 0;
-  const overdueCount = queue?.patients.filter((patient) => patient.overdue).length ?? 0;
+  const overdueCount =
+    queue?.patients.filter((patient) => patient.overdue).length ?? 0;
 
   return (
-    <main className="min-h-[calc(100vh-120px)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+      <DashboardDnaBackground />
+      <div className="relative z-10 mx-auto max-w-6xl space-y-6">
+        <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Doctor workspace
@@ -124,7 +137,7 @@ export default function DoctorPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
+            className="rounded-xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-800 backdrop-blur-md dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
           >
             {error}{' '}
             <Link href="/demo" className="font-semibold underline">
@@ -134,19 +147,19 @@ export default function DoctorPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             <p className="text-xs font-medium text-[var(--ink-muted)]">Waiting patients</p>
             <p className="mt-1.5 font-mono text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
               {loading ? '—' : waitingCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             <p className="text-xs font-medium text-[var(--ink-muted)]">In consultation</p>
             <p className="mt-1.5 font-mono text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
               {loading ? '—' : current ? '1' : '0'}
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             <p className="text-xs font-medium text-[var(--ink-muted)]">Overdue in queue</p>
             <p className="mt-1.5 font-mono text-3xl font-bold tabular-nums text-red-700 dark:text-red-400">
               {loading ? '—' : overdueCount}
@@ -155,13 +168,15 @@ export default function DoctorPage() {
         </section>
 
         <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Card>
+          <Card className="animate-tq-scale">
             <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-700">
                   <StethoscopeIcon className="h-4 w-4" />
                 </span>
-                <h2 className="text-base font-bold text-[var(--ink-primary)]">Current patient</h2>
+                <h2 className="text-base font-bold text-[var(--ink-primary)]">
+                  Current patient
+                </h2>
               </div>
               <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 dark:border-teal-800/80 dark:bg-teal-950/70 dark:text-teal-300">
                 Doctor station
@@ -178,17 +193,22 @@ export default function DoctorPage() {
               <div className="mt-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-2xl font-bold text-[var(--ink-primary)]">{current.name}</p>
+                    <p className="text-2xl font-bold text-[var(--ink-primary)]">
+                      {current.name}
+                    </p>
                     <p className="mt-1 text-xs text-[var(--ink-muted)]">
                       {current.age ? `${current.age} years old · ` : ''}
-                      Token <span className="font-mono">{current.id.slice(-6).toUpperCase()}</span>
+                      Token{' '}
+                      <span className="font-mono">{current.id.slice(-6).toUpperCase()}</span>
                     </p>
                   </div>
                   <LevelBadge level={current.level} />
                 </div>
 
-                <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
-                  <p className="text-xs font-semibold text-[var(--ink-muted)]">Reported symptoms</p>
+                <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 p-4">
+                  <p className="text-xs font-semibold text-[var(--ink-muted)]">
+                    Reported symptoms
+                  </p>
                   <p className="mt-1.5 text-sm text-[var(--ink-primary)]">
                     {current.symptoms?.length
                       ? current.symptoms.join(', ')
@@ -197,11 +217,13 @@ export default function DoctorPage() {
                 </div>
 
                 {reason && (
-                  <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/80 dark:bg-teal-950/50">
+                  <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/80 p-4 dark:border-teal-800/80 dark:bg-teal-950/50">
                     <p className="text-xs font-semibold text-teal-900 dark:text-teal-300">
                       Why this patient was selected
                     </p>
-                    <p className="mt-1.5 text-sm leading-6 text-teal-950 dark:text-teal-200">{reason}</p>
+                    <p className="mt-1.5 text-sm leading-6 text-teal-950 dark:text-teal-200">
+                      {reason}
+                    </p>
                   </div>
                 )}
 
@@ -215,8 +237,10 @@ export default function DoctorPage() {
                 </Button>
               </div>
             ) : (
-              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] px-5 py-12 text-center">
-                <p className="text-sm font-semibold text-[var(--ink-secondary)]">No active consultation</p>
+              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 px-5 py-12 text-center">
+                <p className="text-sm font-semibold text-[var(--ink-secondary)]">
+                  No active consultation
+                </p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
                   Call the next patient when you are ready.
                 </p>
@@ -224,7 +248,7 @@ export default function DoctorPage() {
             )}
           </Card>
 
-          <Card>
+          <Card className="animate-tq-scale" style={{ animationDelay: '70ms' }}>
             <h2 className="border-b border-[var(--border-subtle)] pb-4 text-base font-bold text-[var(--ink-primary)]">
               Next in line
             </h2>
@@ -234,17 +258,23 @@ export default function DoctorPage() {
                   (patient) => patient.id === queue.nextPatientId,
                 );
                 if (!next) {
-                  return <p className="mt-5 text-sm text-[var(--ink-muted)]">No patient waiting.</p>;
+                  return (
+                    <p className="mt-5 text-sm text-[var(--ink-muted)]">
+                      No patient waiting.
+                    </p>
+                  );
                 }
                 return (
-                  <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/60 p-4 dark:border-teal-800/80 dark:bg-teal-950/50">
+                  <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/80 dark:bg-teal-950/50">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-teal-900 dark:text-teal-300">
                         Recommended next
                       </span>
                       <LevelBadge level={next.level} />
                     </div>
-                    <p className="mt-3 text-xl font-bold text-[var(--ink-primary)]">{next.name}</p>
+                    <p className="mt-3 text-xl font-bold text-[var(--ink-primary)]">
+                      {next.name}
+                    </p>
                     <p className="mt-1 font-mono text-xs text-[var(--ink-secondary)]">
                       Waiting {formatWait(next.waitMinutes)}
                     </p>
@@ -255,7 +285,7 @@ export default function DoctorPage() {
                 );
               })()
             ) : (
-              <p className="mt-5 rounded-xl bg-[var(--bg-canvas)] p-4 text-sm text-[var(--ink-muted)]">
+              <p className="mt-5 rounded-xl bg-[var(--bg-canvas)]/70 p-4 text-sm text-[var(--ink-muted)]">
                 The waiting queue is empty.
               </p>
             )}

@@ -3,9 +3,9 @@ import { pickNext } from './priority';
 
 const STORAGE_KEY = 'triageq_patients';
 
-function normalizeArrivalMs(arrivedAt: Patient['arrivedAt'] | string): number {
-  if (typeof arrivedAt === 'number' && Number.isFinite(arrivedAt)) return arrivedAt;
-  const parsed = Date.parse(String(arrivedAt));
+function toEpochMs(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const parsed = Date.parse(String(value));
   return Number.isNaN(parsed) ? Date.now() : parsed;
 }
 
@@ -47,12 +47,12 @@ export function addPatient(input: {
   age: number;
   symptoms: string;
   level: Level;
-  arrivedAt?: string | number;
+  arrivedAt?: number;
 }): Patient {
-  const arrivedIso =
-    typeof input.arrivedAt === 'number'
-      ? new Date(input.arrivedAt).toISOString()
-      : input.arrivedAt ?? new Date().toISOString();
+  const arrivedMs =
+    typeof input.arrivedAt === 'number' && Number.isFinite(input.arrivedAt)
+      ? input.arrivedAt
+      : Date.now();
 
   const patient = {
     id: crypto.randomUUID(),
@@ -61,7 +61,7 @@ export function addPatient(input: {
     symptoms: input.symptoms,
     level: input.level,
     status: 'waiting',
-    arrivedAt: arrivedIso,
+    arrivedAt: arrivedMs,
   } as unknown as Patient;
 
   const patients = getPatients();
@@ -81,25 +81,22 @@ export function updatePatient(id: string, changes: Partial<Patient>): void {
 }
 
 /**
- * Picks the next patient using priority logic, marks them in_consultation, and saves.
+ * Picks the next waiting patient using priority logic, marks them in_consultation, and saves.
  */
 export function callNext(): { patient: Patient; reason: string } | null {
   const patients = getPatients();
-  const waitingNormalized = patients
+  const waiting = patients
     .filter((p) => p.status === 'waiting')
     .map((p) => ({
       ...p,
-      arrivedAt: normalizeArrivalMs(p.arrivedAt),
+      arrivedAt: toEpochMs(p.arrivedAt),
     }));
 
-  const result = pickNext(waitingNormalized);
+  const result = pickNext(waiting);
   if (!result) return null;
 
-  const original = patients.find((p) => p.id === result.patient.id);
-  if (!original) return null;
-
   const calledPatient = {
-    ...original,
+    ...result.patient,
     status: 'in_consultation',
     calledAt: new Date().toISOString(),
   } as unknown as Patient;
@@ -123,31 +120,23 @@ export function markDone(id: string): void {
 }
 
 /**
- * Shifts all waiting patients' arrival timestamps backward by `minutes`
- * so hackathon demos can immediately show wait-time escalation & anti-starvation.
+ * Shifts waiting patients' arrival timestamps back by `minutes` to simulate elapsed time.
  */
 export function fastForwardMinutes(minutes: number): void {
+  if (!Number.isFinite(minutes) || minutes <= 0) return;
   const shiftMs = minutes * 60_000;
   const patients = getPatients();
-  const updated = patients.map((p) => {
-    if (p.status !== 'waiting') return p;
-    const ms = normalizeArrivalMs(p.arrivedAt) - shiftMs;
-    return {
-      ...p,
-      arrivedAt: new Date(ms).toISOString(),
-    } as unknown as Patient;
-  });
+  const updated = patients.map((p) =>
+    p.status === 'waiting'
+      ? ({ ...p, arrivedAt: toEpochMs(p.arrivedAt) - shiftMs } as Patient)
+      : p,
+  );
   savePatients(updated);
 }
 
 /**
- * Clears all stored demo patients.
+ * Clears all stored demo patients from localStorage.
  */
 export function clearPatients(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
+  savePatients([]);
 }

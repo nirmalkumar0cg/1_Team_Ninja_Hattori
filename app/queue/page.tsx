@@ -7,7 +7,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { WaitTimer } from '@/components/ui/WaitTimer';
-import { AlertTriangleIcon, ArrowRightIcon, ClockIcon } from '@/components/ui/Icons';
+import {
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  ClockIcon,
+} from '@/components/ui/Icons';
+import { DashboardDnaBackground } from '@/components/layout/DashboardDnaBackground';
 
 type QueuePatient = Patient & {
   age?: number;
@@ -52,9 +57,10 @@ export default function QueuePage() {
   const overdueCount = patients.filter((p) => p.overdue).length;
 
   return (
-    <main className="min-h-[calc(100vh-120px)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+      <DashboardDnaBackground />
+      <div className="relative z-10 mx-auto max-w-5xl space-y-6">
+        <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Live waiting room
@@ -79,7 +85,7 @@ export default function QueuePage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
+            className="rounded-xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-800 backdrop-blur-md dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
           >
             {error}{' '}
             <Link href="/demo" className="font-semibold underline">
@@ -90,13 +96,13 @@ export default function QueuePage() {
         )}
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             <p className="text-xs font-medium text-[var(--ink-muted)]">Patients waiting</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
               {loading ? '—' : patients.length}
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-colors duration-200 dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             <p className="text-xs font-medium text-[var(--ink-muted)]">Overdue</p>
             <p
               className={`mt-1 flex items-center gap-1.5 font-mono text-2xl font-bold tabular-nums ${
@@ -107,8 +113,10 @@ export default function QueuePage() {
               {loading ? '—' : overdueCount}
             </p>
           </div>
-          <div className="col-span-2 rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/80 dark:bg-teal-950/50 sm:col-span-1">
-            <p className="text-xs font-semibold text-teal-900 dark:text-teal-300">Next decision</p>
+          <div className="col-span-2 rounded-2xl border border-teal-200 bg-teal-50/85 p-4 backdrop-blur-md dark:border-teal-800/80 dark:bg-teal-950/60 sm:col-span-1">
+            <p className="text-xs font-semibold text-teal-900 dark:text-teal-300">
+              Next decision
+            </p>
             <p className="mt-1 text-xs leading-5 text-teal-950 dark:text-teal-200">
               {data?.nextReason ?? 'Waiting for patients to check in.'}
             </p>
@@ -130,15 +138,17 @@ export default function QueuePage() {
               <div className="h-16 animate-pulse rounded-xl bg-[var(--bg-subtle)]" />
             </div>
           ) : patients.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center">
-              <p className="text-sm font-semibold text-[var(--ink-secondary)]">No patients waiting</p>
+            <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 p-8 text-center">
+              <p className="text-sm font-semibold text-[var(--ink-secondary)]">
+                No patients waiting
+              </p>
               <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Check in a patient from Reception or test the full flow in the Command Center.
               </p>
             </div>
           ) : (
             <div className="mt-4 space-y-3">
-              {patients.map((patient) => {
+              {patients.map((patient, idx) => {
                 const isNext = patient.id === data?.nextPatientId;
                 const target = LEVEL_TARGETS[patient.level];
                 const pct =
@@ -149,16 +159,19 @@ export default function QueuePage() {
                 return (
                   <div
                     key={patient.id}
-                    className={`rounded-xl border p-4 transition-colors duration-150 ${
+                    style={{ animationDelay: `${idx * 45}ms` }}
+                    className={`animate-tq-enter rounded-xl border p-4 transition-colors duration-150 ${
                       isNext
-                        ? 'border-teal-300 bg-teal-50/40 dark:border-teal-700 dark:bg-teal-950/35'
+                        ? 'border-teal-300 bg-teal-50/50 dark:border-teal-700 dark:bg-teal-950/40'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="text-sm font-bold text-[var(--ink-primary)]">{patient.name}</p>
+                          <p className="text-sm font-bold text-[var(--ink-primary)]">
+                            {patient.name}
+                          </p>
                           {isNext && (
                             <span className="rounded-md bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-900/70 dark:text-teal-300">
                               Recommended next
@@ -188,7 +201,7 @@ export default function QueuePage() {
 
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                       <div
-                        className={`h-full rounded-full ${
+                        className={`h-full rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           patient.overdue || patient.level === 1
                             ? 'bg-red-600 dark:bg-red-500'
                             : 'bg-teal-600 dark:bg-teal-500'

@@ -1,5 +1,10 @@
 import Link from 'next/link';
-import { ArrowRightIcon, ClockIcon, StethoscopeIcon, UserPlusIcon } from '@/components/ui/Icons';
+import {
+  ArrowRightIcon,
+  ClockIcon,
+  StethoscopeIcon,
+  UserPlusIcon,
+} from '@/components/ui/Icons';
 
 const STATIONS = [
   {
@@ -55,13 +60,14 @@ export function Features() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {STATIONS.map((station) => {
+          {STATIONS.map((station, idx) => {
             const Icon = station.icon;
             return (
               <Link
                 key={station.href}
                 href={station.href}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-teal-300 hover:bg-[var(--bg-surface)] dark:hover:border-teal-700"
+                style={{ animationDelay: `${idx * 70}ms` }}
+                className="animate-tq-enter group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-teal-300 hover:bg-[var(--bg-surface)] dark:hover:border-teal-700"
               >
                 <div>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-teal-700 dark:text-teal-400">
