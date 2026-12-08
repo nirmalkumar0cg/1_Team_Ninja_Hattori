@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   LEVEL_TARGETS,
   type Level,
@@ -217,7 +218,8 @@ export default function DemoPage() {
   };
 
   return (
-    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-6 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-6 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
       <DashboardDnaBackground />
       <div className="relative z-10 mx-auto max-w-7xl space-y-6">
         {/* Workspace Header & Simulator Controls */}
@@ -442,6 +444,7 @@ export default function DemoPage() {
                 </div>
               ) : (
                 <div className="mt-4 space-y-3">
+                  <AnimatePresence initial={false} mode="popLayout">
                   {sortedWaiting.map((patient, index) => {
                     const target = LEVEL_TARGETS[patient.level];
                     const pct =
@@ -451,9 +454,18 @@ export default function DemoPage() {
                     const isFirst = index === 0;
 
                     return (
-                      <div
+                      <motion.div
                         key={patient.id}
-                        className={`rounded-xl border p-4 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        layout
+                        initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                        transition={{
+                          layout: { type: 'spring', stiffness: 380, damping: 32 },
+                          opacity: { duration: 0.2 },
+                          y: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
+                        }}
+                        className={`rounded-xl border p-4 transition-colors duration-150 ${
                           isFirst
                             ? 'border-teal-300 bg-teal-50/45 dark:border-teal-700 dark:bg-teal-950/40'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
@@ -520,9 +532,10 @@ export default function DemoPage() {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
+                  </AnimatePresence>
                 </div>
               )}
             </Card>
@@ -654,5 +667,6 @@ export default function DemoPage() {
         </div>
       </div>
     </main>
+    </MotionConfig>
   );
 }

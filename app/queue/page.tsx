@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { LEVEL_TARGETS, type Patient } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -57,7 +58,8 @@ export default function QueuePage() {
   const overdueCount = patients.filter((p) => p.overdue).length;
 
   return (
-    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
       <DashboardDnaBackground />
       <div className="relative z-10 mx-auto max-w-5xl space-y-6">
         <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
@@ -148,6 +150,7 @@ export default function QueuePage() {
             </div>
           ) : (
             <div className="mt-4 space-y-3">
+              <AnimatePresence initial={false} mode="popLayout">
               {patients.map((patient, idx) => {
                 const isNext = patient.id === data?.nextPatientId;
                 const target = LEVEL_TARGETS[patient.level];
@@ -157,10 +160,18 @@ export default function QueuePage() {
                     : Math.min(100, Math.round(patient.ratio * 100));
 
                 return (
-                  <div
+                  <motion.div
                     key={patient.id}
-                    style={{ animationDelay: `${idx * 45}ms` }}
-                    className={`animate-tq-enter rounded-xl border p-4 transition-colors duration-150 ${
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                    transition={{
+                      layout: { type: 'spring', stiffness: 380, damping: 32 },
+                      opacity: { duration: 0.2 },
+                      delay: Math.min(idx * 0.03, 0.2),
+                    }}
+                    className={`rounded-xl border p-4 transition-colors duration-150 ${
                       isNext
                         ? 'border-teal-300 bg-teal-50/50 dark:border-teal-700 dark:bg-teal-950/40'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
@@ -209,13 +220,15 @@ export default function QueuePage() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
+              </AnimatePresence>
             </div>
           )}
         </Card>
       </div>
     </main>
+    </MotionConfig>
   );
 }

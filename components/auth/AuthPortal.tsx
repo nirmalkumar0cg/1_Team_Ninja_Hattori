@@ -266,7 +266,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="relative grid grid-cols-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 p-1"
+                className="relative grid grid-cols-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
               >
                 {(['login', 'signup'] as const).map((tab) => {
                   const active = mode === tab;
@@ -277,7 +277,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => switchMode(tab)}
-                      className={`relative z-10 cursor-pointer rounded-xl py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                      className={`relative cursor-pointer rounded-xl py-2.5 text-sm font-semibold transition-colors duration-150 ${
                         active
                           ? 'text-[var(--ink-primary)]'
                           : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -286,17 +286,24 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                       {active && (
                         <motion.span
                           layoutId="auth-mode-pill"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 -z-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
+                          transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                          className="absolute inset-0 z-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm"
                         />
                       )}
-                      {tab === 'login' ? 'Sign in' : 'Create account'}
+                      <span className="relative z-10">
+                        {tab === 'login' ? 'Sign in' : 'Create account'}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <motion.form
+                layout
+                transition={{ duration: 0.24, ease: EXPO_EASE }}
+                onSubmit={handleSubmit}
+                className="mt-6 space-y-4"
+              >
                 <AnimatePresence initial={false} mode="popLayout">
                   {mode === 'signup' && (
                     <motion.div
@@ -384,7 +391,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                             placeholder={
                               role === 'doctor' ? 'Dr. Aarav Sharma' : 'Neha Kapoor'
                             }
-                            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
+                            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                           />
                         </div>
                       </div>
@@ -409,7 +416,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="doctor@triageq.clinic"
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 py-2.5 pr-3.5 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                     />
                   </div>
                 </div>
@@ -440,7 +447,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-10 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 py-2.5 pr-10 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-teal-600 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                     />
                     <button
                       type="button"
@@ -498,6 +505,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                 <motion.button
                   type="submit"
                   disabled={submitting || succeeded}
+                  whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.985 }}
                   className="mt-2 flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(15,118,110,0.25)] transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-teal-600 dark:hover:bg-teal-500 dark:focus-visible:outline-teal-400"
                 >
@@ -520,7 +528,7 @@ export function AuthPortal({ initialMode }: AuthPortalProps) {
                     </>
                   )}
                 </motion.button>
-              </form>
+              </motion.form>
 
               <p className="mt-6 text-center text-xs text-[var(--ink-muted)]">
                 {mode === 'login' ? (
