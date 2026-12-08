@@ -2,6 +2,7 @@
 
 import { useState, useMemo, type FormEvent } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { LEVEL_TARGETS, type Level } from '@/lib/types';
 import { SYMPTOMS, assignLevel } from '@/lib/symptoms/rules';
 import { Button } from '@/components/ui/Button';
@@ -91,7 +92,8 @@ export default function ReceptionPage() {
   }
 
   return (
-    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
       <DashboardDnaBackground />
       <div className="relative z-10 mx-auto max-w-2xl space-y-6">
         <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
@@ -204,30 +206,44 @@ export default function ReceptionPage() {
               <LevelBadge level={computedLevel} />
             </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
-              >
-                {error}{' '}
-                <Link href="/demo" className="underline">
-                  Open Command Center
-                </Link>
-              </div>
-            )}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.2 }}
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
+                >
+                  {error}{' '}
+                  <Link href="/demo" className="underline">
+                    Open Command Center
+                  </Link>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {created && (
-              <div className="animate-tq-enter flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-200">
-                <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-                  <span>
-                    Registered <span className="font-bold">{created.name}</span> (Token{' '}
-                    <span className="font-mono">{created.id.slice(-6).toUpperCase()}</span>)
-                  </span>
-                </div>
-                <LevelBadge level={created.level} />
-              </div>
-            )}
+            <AnimatePresence>
+              {created && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-200"
+                >
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                    <span>
+                      Registered <span className="font-bold">{created.name}</span> (Token{' '}
+                      <span className="font-mono">{created.id.slice(-6).toUpperCase()}</span>)
+                    </span>
+                  </div>
+                  <LevelBadge level={created.level} />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <Button type="submit" disabled={submitting} className="w-full">
               {submitting ? 'Registering…' : 'Check in patient'}
@@ -236,5 +252,6 @@ export default function ReceptionPage() {
         </Card>
       </div>
     </main>
+    </MotionConfig>
   );
 }

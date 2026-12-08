@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -114,7 +115,8 @@ export default function DoctorPage() {
     queue?.patients.filter((patient) => patient.overdue).length ?? 0;
 
   return (
-    <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-[calc(100vh-120px)] overflow-x-hidden bg-[#e9edf0] px-4 py-8 transition-colors duration-200 dark:bg-[#0b1116] sm:px-6 lg:px-8">
       <DashboardDnaBackground />
       <div className="relative z-10 mx-auto max-w-6xl space-y-6">
         <header className="animate-tq-enter flex flex-wrap items-center justify-between gap-4">
@@ -183,6 +185,7 @@ export default function DoctorPage() {
               </span>
             </div>
 
+            <AnimatePresence mode="wait">
             {loading ? (
               <div className="mt-6 animate-pulse space-y-3">
                 <div className="h-8 w-1/2 rounded bg-[var(--bg-subtle)]" />
@@ -190,7 +193,14 @@ export default function DoctorPage() {
                 <div className="h-24 rounded-xl bg-[var(--bg-subtle)]" />
               </div>
             ) : current ? (
-              <div className="mt-6">
+              <motion.div
+                key={`current-${current.id}`}
+                initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-6"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-2xl font-bold text-[var(--ink-primary)]">
@@ -235,17 +245,25 @@ export default function DoctorPage() {
                   <CheckCircleIcon className="h-4 w-4" />
                   {actionLoading ? 'Please wait…' : 'Mark consultation as done'}
                 </Button>
-              </div>
+              </motion.div>
             ) : (
-              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 px-5 py-12 text-center">
+              <motion.div
+                key="no-active"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/70 px-5 py-12 text-center"
+              >
                 <p className="text-sm font-semibold text-[var(--ink-secondary)]">
                   No active consultation
                 </p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
                   Call the next patient when you are ready.
                 </p>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </Card>
 
           <Card className="animate-tq-scale" style={{ animationDelay: '70ms' }}>
@@ -308,5 +326,6 @@ export default function DoctorPage() {
         </section>
       </div>
     </main>
+    </MotionConfig>
   );
 }
